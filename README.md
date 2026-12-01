@@ -87,6 +87,70 @@ The live app invokes these routines using parameterised Prisma raw queries. Supp
 
 This keeps the saved order total and cart state consistent if checkout succeeds or fails. The application uses decimal-aware percentage calculations and rounding to two decimal places.
 
+## Application screenshots
+
+The screenshots below were captured while testing the application locally with demonstration data. They follow the member journey from browsing the menu to placing an order and viewing its saved status.
+
+### 1. Product catalogue
+
+Members can browse menu categories, prices, product descriptions and availability before opening a product's detail page.
+
+![Product catalogue showing menu items, prices and availability](docs/screenshots/01-product-catalogue.webp)
+
+### 2. Product details and shopping cart
+
+A member can select a quantity, add an available product to the cart, and view previous customer ratings and comments. The success message confirms the add-to-cart action.
+
+![Fish and Chips product detail with successful add-to-cart notification and customer feedback](docs/screenshots/02-product-details-and-add-to-cart.webp)
+
+### 3. Customer feedback and review eligibility
+
+Product pages display star ratings, written reviews and review metadata. The interface explains that reviews are linked to completed purchases, with one review per order item.
+
+![Mango Smoothie product details and customer feedback with review eligibility information](docs/screenshots/03-customer-feedback-and-review-eligibility.webp)
+
+### 4. Shopping cart management
+
+Members can change quantities or remove individual items. The cart shows unit prices, line subtotals and an overall summary. In the local demonstration, the initial cart contained eight units totalling $115.40.
+
+![Shopping cart with editable quantities, delete controls and a calculated summary](docs/screenshots/04-shopping-cart.webp)
+
+After further additions, the cart contained 12 units with a total of $178.00 before checkout eligibility checks and discounts.
+
+![Updated cart with 12 units and a $178.00 total](docs/screenshots/05-cart-summary.webp)
+
+### 5. Discount calculation and checkout
+
+The checkout preview excludes unavailable items from the order while leaving them in the cart. It displays the eligible subtotal, product discounts, cart discount, delivery fee and final total.
+
+![Checkout preview with eligible items and the calculated final total of $142.12](docs/screenshots/06-checkout-preview.webp)
+
+**Observed checkout calculation from the screenshots:**
+
+| Calculation | Amount |
+| --- | ---: |
+| Shopping cart total | $178.00 |
+| Unavailable items excluded (Caesar Salad and Chicken Burger) | −$28.40 |
+| Eligible subtotal | $149.60 |
+| Product discounts | $0.00 |
+| Cart-value discount (5%) | −$7.48 |
+| Delivery fee | $0.00 |
+| **Final total** | **$142.12** |
+
+### 6. Successful order placement
+
+The application confirms that order #36 was placed successfully at the same $142.12 total shown in the checkout preview.
+
+![Successful checkout confirmation for order 36 with a total of $142.12](docs/screenshots/07-order-confirmation.webp)
+
+### 7. Member order history
+
+The new order appears in the member's order history with its saved total, ordered products, quantities and `PACKING` status. Reviews become available after the order is completed.
+
+![Member order history showing order 36, its saved total, line items and packing status](docs/screenshots/08-member-order-history.webp)
+
+> The screenshots demonstrate the member-facing workflow. The administrator dashboard and database-side review CRUD routines are documented separately in the features, database implementation and manual walkthrough sections.
+
 ## Getting started — local setup
 
 Use Node.js 24 or later with npm, and PostgreSQL 18 with its command-line tools (`createdb` and `psql`). Run the commands from the repository root unless you are already in the app directory.
@@ -119,6 +183,8 @@ The start script runs `tsx server.js`; alternatively, use `node server.js` with 
 Open [http://localhost:3000/register](http://localhost:3000/register) and create a member account. Return to [the sign-in page](http://localhost:3000/login) for later sessions. On Windows PowerShell, use `npm.cmd` and `npx.cmd` if execution policy blocks the PowerShell launchers.
 
 ## Manual demonstration walkthrough
+
+This is a separate reproducible seed-based scenario illustrating stacked product and cart discounts; the screenshots above show a different order captured during local testing.
 
 1. Open [Products](http://localhost:3000/member/products), add seven Margherita Pizzas to the cart, and open checkout. The $132.30 subtotal gets a $26.46 product discount, a $5.29 cart discount, and free delivery. The preview and the saved order both total **$100.55**.
 2. Register a second account to use as your demo admin. Use the SQL below to complete the member's pizza order and grant admin permissions to the second account. Replace the example email addresses with the ones you registered.
@@ -205,9 +271,11 @@ Paths in this table are relative to `restaurant_ordering_system_student/`.
 | `prisma/` | Prisma data model and migration history |
 | `database/` | Schema dump, demo seed, and SQL routine references |
 
+The repository-level `docs/screenshots/` folder contains the application screenshots used in this README.
+
 ## Testing and project scope
 
-Use the manual walkthrough above to smoke-test checkout, order history, review rules and dashboard filtering. `npm test` is currently a placeholder rather than an automated test suite. The application is an educational portfolio project intended for local demonstration, not a production restaurant service. No real payment processing is included. Session storage uses the default in-memory Express session store.
+Local manual testing captured in the screenshots demonstrates catalogue browsing, adding products, cart quantity changes, checkout eligibility and discount calculation, successful order creation, and the new order appearing in the member's order history. Use the manual walkthrough above to reproduce a separate discount scenario and smoke-test review rules and administrator dashboard filtering. `npm test` is currently a placeholder rather than an automated test suite. The application is an educational portfolio project intended for local demonstration, not a production restaurant service. No real payment processing is included. Session storage uses the default in-memory Express session store.
 
 ## Author
 
