@@ -39,6 +39,10 @@ router.get("/reviews", ensureAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, "../views/feedback/index.html"));
 });
 
+router.get("/orders", ensureAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, "../views/orders.html"));
+});
+
 router.get('/cart', ensureAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views/cart.html'));
 });

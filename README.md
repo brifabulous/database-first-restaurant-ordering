@@ -35,7 +35,7 @@ Open [http://localhost:3000/register](http://localhost:3000/register) and create
 
 1. Open [Products](http://localhost:3000/member/products), add seven Margherita Pizzas to the cart, and open checkout. The $132.30 subtotal gets a $26.46 product discount, a $5.29 cart discount, and free delivery. The preview and the saved order both total **$100.55**.
 2. Register a second account to use as your demo admin. Use the SQL below to complete the member's pizza order and grant admin permissions to the second account. Replace the example email addresses with the ones you registered.
-3. Sign in as the original member and open the pizza's product page. Under **Write a review**, select the completed order and post a rating. Open [My Reviews](http://localhost:3000/member/reviews) to edit or delete it.
+3. Sign in as the original member and open [My Orders](http://localhost:3000/member/orders). Expand **Write a review** under the pizza in the completed order and post a rating. You can also review from the pizza's product page. Open [My Reviews](http://localhost:3000/member/reviews) to edit or delete it.
 4. Sign in again as the promoted account to open [the admin dashboard](http://localhost:3000/dashboard). Filter by today's date and the **Pizza** category. Clear resets the filters.
 
 Run this SQL in `psql` connected to `restaurant_demo` or in your PostgreSQL query editor:

@@ -523,6 +523,11 @@
                         " placed successfully. Total: " +
                         formatMoney(data.total_amount) + ".";
                 }
+                const ordersLink = document.createElement("a");
+                ordersLink.href = "/member/orders";
+                ordersLink.textContent = "View My Orders";
+                ordersLink.className = "alert-link ms-2";
+                successMessage.append(ordersLink);
 
 
             } catch (error) {
