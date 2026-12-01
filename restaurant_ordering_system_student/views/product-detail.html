@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - Member View</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Your custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+  <!-- Navigation Bar (identical to products.html) -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+
+      <a class="navbar-brand" href="/member/products">
+        Restaurant Ordering System
+      </a>
+
+      <div class="navbar-nav ms-auto align-items-center">
+
+        <a href="/member/products" class="btn btn-outline-light btn-sm me-2">
+          Products
+        </a>
+
+        <a href="/member/cart" class="btn btn-outline-light btn-sm me-2">
+          Cart
+        </a>
+
+        <a href="/member/reviews" class="btn btn-outline-light btn-sm me-2">My Reviews</a>
+
+        <span class="navbar-text me-3">
+          Welcome, Member
+        </span>
+
+        <a href="/logout" class="btn btn-outline-light btn-sm">
+          Logout
+        </a>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container mt-4">
+
+    <!-- Back Button -->
+    <div class="mb-3">
+      <a href="/member/products" class="btn btn-outline-secondary btn-sm">
+        ← Back to Products
+      </a>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading" class="text-center py-5">
+      <div class="spinner-border text-secondary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-message" class="alert alert-danger" style="display: none;">
+      Failed to load product details.
+    </div>
+
+    <!-- Product Detail Card -->
+    <div id="product-detail" style="display: none;">
+      <div class="card">
+        <div class="card-body">
+          <h4 class="card-title mb-4" id="detail-name"></h4>
+
+          <table class="table table-striped align-middle">
+            <tbody>
+              <tr>
+                <th scope="row" style="width: 200px;">Category</th>
+                <td id="detail-category"></td>
+              </tr>
+              <tr>
+                <th scope="row">Description</th>
+                <td id="detail-description"></td>
+              </tr>
+              <tr>
+                <th scope="row">Price</th>
+                <td id="detail-price"></td>
+              </tr>
+              <tr>
+                <th scope="row">Status</th>
+                <td id="detail-status"></td>
+              </tr>
+              <tr>
+                <th scope="row">Created At</th>
+                <td id="detail-created-at"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Add to Cart -->
+          <div id="cart-section" class="mt-4">
+            <div class="row align-items-center">
+
+              <div class="col-auto">
+                <label for="cart-quantity" class="form-label mb-0">
+                  Quantity:
+                </label>
+              </div>
+
+              <div class="col-auto">
+                <input type="number" id="cart-quantity" class="form-control" value="1" min="1" style="width: 100px;">
+              </div>
+
+              <div class="col-auto">
+                <button type="button" id="add-to-cart-btn" class="btn btn-primary">
+                  Add to Cart
+                </button>
+              </div>
+
+            </div>
+
+            <div id="cart-message" class="alert mt-3" style="display: none;"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!-- Feedback Section -->
+    <div id="feedback-section" class="mt-4" style="display: none;">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title mb-0">Customer Feedback</h5>
+            <span id="feedback-count" class="badge bg-secondary">0 feedback</span>
+          </div>
+
+          <div id="feedback-loading" class="text-center py-3" style="display: none;">
+            <div class="spinner-border spinner-border-sm text-secondary" role="status">
+              <span class="visually-hidden">Loading feedback...</span>
+            </div>
+            <span class="ms-2">Loading feedback...</span>
+          </div>
+
+          <div id="feedback-error" class="alert alert-danger" style="display: none;">
+            Failed to load feedback.
+          </div>
+
+          <div id="no-feedback" class="alert alert-info" style="display: none;">
+            No feedback available for this product yet.
+          </div>
+
+          <div id="feedback-list"></div>
+
+          <div class="border-top mt-3 pt-3">
+            <h5>Write a review</h5>
+            <p id="review-status" role="status" class="mb-2"></p>
+            <form id="review-form" hidden>
+              <label for="review-order" class="form-label">Completed order</label>
+              <select id="review-order" class="form-select mb-2" required></select>
+              <label for="review-rating" class="form-label">Rating</label>
+              <select id="review-rating" class="form-select mb-2" required>
+                <option value="">Choose a rating</option>
+                <option value="5">5 stars</option>
+                <option value="4">4 stars</option>
+                <option value="3">3 stars</option>
+                <option value="2">2 stars</option>
+                <option value="1">1 star</option>
+              </select>
+              <label for="review-comment" class="form-label">Comment (optional)</label>
+              <textarea id="review-comment" class="form-control mb-2" rows="3"></textarea>
+              <button class="btn btn-primary" type="submit">Post review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/product-detail.js"></script>
+
+  <!-- script to load and append product details -->
+  <script>
+    document.addEventListener('DOMContentLoaded', fetchProductDetail);
+
+    async function fetchProductDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get('id');
+
+      const loading = document.getElementById('loading');
+      const errorMessage = document.getElementById('error-message');
+      const productDetail = document.getElementById('product-detail');
+
+      // If no product ID is present in the URL, show error immediately
+      if (!productId) {
+        loading.style.display = 'none';
+        errorMessage.style.display = 'block';
+        errorMessage.textContent = 'No product specified.';
+        return;
+      }
+
+      try {
+        const response = await fetch(`/products/${productId}`);
+        const data = await response.json();
+
+        loading.style.display = 'none';
+
+        if (!data.success || !data.product) {
+          errorMessage.style.display = 'block';
+          return;
+        }
+
+        const product = data.product;
+
+        document.title = `${product.name} - Member View`;
+        document.getElementById('detail-name').textContent = product.name;
+        document.getElementById('detail-category').textContent = product.category || '-';
+        document.getElementById('detail-description').textContent = product.description || '-';
+        document.getElementById('detail-price').textContent = `$${parseFloat(product.price).toFixed(2)}`;
+        document.getElementById('detail-created-at').textContent = new Date(product.created_at).toLocaleDateString();
+
+        // Render availability badge, consistent with products.html
+        const statusCell = document.getElementById('detail-status');
+        statusCell.innerHTML = `
+          <span class="badge ${product.is_available ? 'bg-success' : 'bg-secondary'}">
+            ${product.is_available ? 'Available' : 'Unavailable'}
+          </span>
+        `;
+
+        productDetail.style.display = 'block';
+        await Promise.all([fetchProductFeedback(productId), loadReviewOrders(productId)]);
+
+      } catch (error) {
+        console.error('Error fetching product detail:', error);
+        loading.style.display = 'none';
+        errorMessage.style.display = 'block';
+      }
+    }
+
+    const reviewForm = document.getElementById('review-form');
+    const reviewOrder = document.getElementById('review-order');
+    const reviewStatus = document.getElementById('review-status');
+
+    async function loadReviewOrders(productId, posted = false) {
+      try {
+        const response = await fetch('/feedback/product/' + productId + '/eligible-items', {
+          headers: { Accept: 'application/json' }
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message);
+
+        reviewOrder.replaceChildren(...data.items.map(item => {
+          const date = item.order_date ? ' · ' + new Date(item.order_date).toLocaleDateString() : '';
+          return new Option('Order #' + item.order_id + date, item.order_item_id);
+        }));
+        reviewForm.hidden = data.items.length === 0;
+        reviewStatus.textContent = posted ? 'Review posted.' : (
+          reviewForm.hidden ? 'You can review this product after a completed purchase. Each order item can be reviewed once.' : ''
+        );
+      } catch (error) {
+        reviewForm.hidden = true;
+        reviewStatus.textContent = posted
+          ? 'Review posted. Refresh the page to see any other eligible orders.'
+          : 'Could not load eligible orders.';
+      }
+    }
+
+    reviewForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const submit = reviewForm.querySelector('button');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      reviewStatus.textContent = '';
+      const productId = Number(new URLSearchParams(location.search).get('id'));
+      try {
+        const response = await fetch('/feedback', {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId,
+            orderItemId: Number(reviewOrder.value),
+            rating: Number(document.getElementById('review-rating').value),
+            comment: document.getElementById('review-comment').value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message);
+        reviewForm.reset();
+        await Promise.all([fetchProductFeedback(productId), loadReviewOrders(productId, true)]);
+      } catch (error) {
+        reviewStatus.textContent = error.message || 'Could not post your review.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    async function fetchProductFeedback(productId) {
+      const feedbackSection = document.getElementById('feedback-section');
+      const feedbackLoading = document.getElementById('feedback-loading');
+      const feedbackError = document.getElementById('feedback-error');
+      const noFeedback = document.getElementById('no-feedback');
+      const feedbackList = document.getElementById('feedback-list');
+      const feedbackCount = document.getElementById('feedback-count');
+
+      feedbackSection.style.display = 'block';
+      feedbackLoading.style.display = 'block';
+      feedbackError.style.display = 'none';
+      noFeedback.style.display = 'none';
+      feedbackList.innerHTML = '';
+
+      try {
+        const feedbackUrl = '/feedback/product/' + productId;
+        console.log('Fetching feedback from:', feedbackUrl);
+
+        const response = await fetch(feedbackUrl, {
+          headers: { Accept: 'application/json' }
+        });
+        const data = await response.json();
+
+        feedbackLoading.style.display = 'none';
+
+        if (!data.success) {
+          feedbackError.style.display = 'block';
+          feedbackError.textContent = data.message || 'Failed to load feedback.';
+          return;
+        }
+
+        const feedback = data.feedback || [];
+
+        feedbackCount.textContent = feedback.length + ' feedback';
+
+        if (feedback.length === 0) {
+          noFeedback.style.display = 'block';
+          return;
+        }
+
+        feedbackList.innerHTML = feedback
+          .map(item => renderFeedbackItem(item))
+          .join('');
+
+      } catch (error) {
+        console.error('Error fetching feedback:', error);
+        feedbackLoading.style.display = 'none';
+        feedbackError.style.display = 'block';
+      }
+    }
+
+    function renderFeedbackItem(item) {
+      const createdAt = item.created_at
+        ? new Date(item.created_at).toLocaleString()
+        : '-';
+
+      const updatedAt = item.updated_at
+        ? new Date(item.updated_at).toLocaleString()
+        : '';
+
+      const updatedText = updatedAt ? ' | Updated: ' + updatedAt : '';
+
+      return (
+        '<div class="border rounded p-3 mb-3 bg-light">' +
+
+        '<div class="d-flex justify-content-between align-items-start mb-2">' +
+
+        '<div>' +
+        '<strong>' + escapeHtml(item.username || 'Unknown User') + '</strong>' +
+        '<div class="text-warning fs-5">' +
+        renderStars(item.rating) +
+        '<span class="text-muted fs-6 ms-2">(' + item.rating + '/5)</span>' +
+        '</div>' +
+        '</div>' +
+
+        '<small class="text-muted">' + createdAt + '</small>' +
+
+        '</div>' +
+
+        '<p class="mb-2">' + escapeHtml(item.comment || '') + '</p>' +
+
+        '<div class="small text-muted">' +
+        'Feedback ID: ' + item.feedback_id +
+        ' | Order Item ID: ' + item.order_item_id +
+        updatedText +
+        '</div>' +
+
+        '</div>'
+      );
+    }
+
+
+
+    function renderStars(rating) {
+      let stars = '';
+
+      for (let i = 1; i <= 5; i++) {
+        stars += i <= rating ? '★' : '☆';
+      }
+
+      return stars;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+  </script>
+
+</body>
+
+</html>

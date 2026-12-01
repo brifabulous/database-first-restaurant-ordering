@@ -1,0 +1,24 @@
+# Local credentials and private keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local dependencies, build output, and database backups
+node_modules/
+generated/prisma/
+*.dump
+*.backup
+*.bak
+*_backup.sql
+*_restore.sql
+
+# Local coursework exports and packaging
+/ca1backup
+*.zip
+*.docx
+*.pdf
+.portfolio-export/

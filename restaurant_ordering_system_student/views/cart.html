@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart</title>
+
+    <link rel="stylesheet" href="/css/cart.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+
+            <a class="navbar-brand" href="/member/products">
+                Restaurant Ordering System
+            </a>
+
+            <div class="navbar-nav ms-auto align-items-center">
+
+                <a href="/member/products" class="btn btn-outline-light btn-sm me-2">
+                    Products
+                </a>
+
+                <a href="/member/cart" class="btn btn-outline-light btn-sm me-2">
+                    Cart
+                </a>
+
+                <span class="navbar-text me-3">
+                    Welcome, Member
+                </span>
+
+                <a href="/logout" class="btn btn-outline-light btn-sm">
+                    Logout
+                </a>
+
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+
+        <div class="cart-container">
+
+            <table class="cart-table">
+
+                <thead>
+                    <tr>
+                        <th>Product description</th>
+                        <th>Sub-total Price</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Update Quantity</th>
+                        <th>Delete Item</th>
+                    </tr>
+                </thead>
+
+                <tbody id="cartItems">
+                    <!-- Cart items will be inserted here -->
+                </tbody>
+
+            </table>
+
+
+            <div id="emptyCart" class="empty-cart">
+                Your cart is empty.
+            </div>
+
+
+            <div class="cart-summary">
+
+                <h3>Cart Summary</h3>
+
+                <p>
+                    Total Quantity:
+                    <span id="totalQuantity">0</span>
+                </p>
+
+                <p>
+                    Total Checkout Price:
+                    <span id="totalPrice">0.00</span>
+                </p>
+
+                <button type="button" id="checkoutButton" class="checkout-button">
+                    Checkout with discounts
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+        // ========================================
+        // Load Cart
+        // ========================================
+
+        async function loadCart() {
+
+            try {
+
+                const itemsResponse =
+                    await fetch('/cart/items');
+
+                const summaryResponse =
+                    await fetch('/cart/summary');
+
+
+                if (!itemsResponse.ok ||
+                    !summaryResponse.ok) {
+
+                    throw new Error(
+                        'Failed to load cart'
+                    );
+                }
+
+
+                const itemsResult =
+                    await itemsResponse.json();
+
+                const summaryResult =
+                    await summaryResponse.json();
+
+
+                displayCartItems(itemsResult.data.items);
+
+                displayCartSummary(summaryResult.data);
+
+            } catch (error) {
+
+                console.error(
+                    'Error loading cart:',
+                    error
+                );
+
+                alert('Failed to load cart.');
+            }
+        }
+
+
+        // ========================================
+        // Display Cart Items
+        // ========================================
+
+        function displayCartItems(items) {
+
+            const cartItems =
+                document.getElementById('cartItems');
+
+            const emptyCart =
+                document.getElementById('emptyCart');
+
+
+            cartItems.innerHTML = '';
+
+
+            if (!items || items.length === 0) {
+
+                emptyCart.style.display = 'block';
+
+                return;
+            }
+
+
+            emptyCart.style.display = 'none';
+
+            console.log(items);
+            items.forEach(item => {
+
+                const row =
+                    document.createElement('tr');
+
+
+                const subtotal =
+                    Number(item.unit_price) *
+                    Number(item.quantity);
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${item.product.name}
+                        -
+                        ${item.product.description || ''}
+                    </td>
+
+                    <td>
+                        ${subtotal.toFixed(2)}
+                    </td>
+
+                    <td>
+                        ${Number(item.unit_price).toFixed(2)}
+                    </td>
+
+                    <td>
+                        <input
+                            type="number"
+                            min="1"
+                            value="${item.quantity}"
+                            id="quantity-${item.cart_item_id}">
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            onclick="updateCartItem(${item.cart_item_id})">
+                            Update
+                        </button>
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            onclick="deleteCartItem(${item.cart_item_id})">
+                            Delete
+                        </button>
+                    </td>
+
+                `;
+
+                cartItems.appendChild(row);
+            });
+        }
+
+
+        // ========================================
+        // Display Cart Summary
+        // ========================================
+
+        function displayCartSummary(summary) {
+
+            document.getElementById('totalQuantity')
+                .textContent = summary.totalQuantity;
+
+
+            document.getElementById('totalPrice')
+                .textContent =
+                Number(summary.subtotal).toFixed(2);
+        }
+
+
+        // ========================================
+        // Update Cart Item
+        // ========================================
+
+        async function updateCartItem(cartItemId) {
+
+            const quantityInput =
+                document.getElementById(
+                    `quantity-${cartItemId}`
+                );
+
+
+            const quantity =
+                Number(quantityInput.value);
+
+
+            if (!Number.isInteger(quantity) ||
+                quantity <= 0) {
+
+                alert(
+                    'Quantity must be greater than 0.'
+                );
+
+                return;
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/cart/items/${cartItemId}`,
+                        {
+                            method: 'PUT',
+
+                            headers: {
+                                'Content-Type':
+                                    'application/json'
+                            },
+
+                            body: JSON.stringify({
+                                quantity: quantity
+                            })
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.message ||
+                        'Failed to update cart item'
+                    );
+                }
+
+
+                // Reload cart and summary
+                await loadCart();
+
+
+            } catch (error) {
+
+                console.error(
+                    'Error updating cart item:',
+                    error
+                );
+
+                alert(error.message);
+            }
+        }
+
+
+        // ========================================
+        // Delete Cart Item
+        // ========================================
+
+        async function deleteCartItem(cartItemId) {
+
+            const confirmed =
+                confirm(
+                    'Are you sure you want to delete this item?'
+                );
+
+
+            if (!confirmed) {
+                return;
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/cart/items/${cartItemId}`,
+                        {
+                            method: 'DELETE'
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.message ||
+                        'Failed to delete cart item'
+                    );
+                }
+
+
+                // Reload cart and summary
+                await loadCart();
+
+
+            } catch (error) {
+
+                console.error(
+                    'Error deleting cart item:',
+                    error
+                );
+
+                alert(error.message);
+            }
+        }
+
+
+        // ========================================
+        // Checkout
+        // ========================================
+
+        document
+            .getElementById('checkoutButton')
+            .addEventListener('click', function () {
+
+                window.location.href = '/member/checkout';
+
+            });
+
+
+        // ========================================
+        // Load cart when page opens
+        // ========================================
+
+        loadCart();
+
+    </script>
+
+</body>
+
+</html>
