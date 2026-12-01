@@ -22,6 +22,22 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 
+// Redirect the home page to the appropriate page for the current session.
+router.get("/", (req, res) => {
+    if (req.session?.userId) {
+        if (req.session.userRole === "ADMIN") {
+            return res.redirect("/dashboard");
+        }
+
+        if (req.session.userRole === "USER") {
+            return res.redirect("/member/products");
+        }
+    }
+
+    return res.redirect("/login");
+});
+
+
 // Serve login page
 router.get("/login", (req, res) => {
     res.sendFile(path.join(__dirname, "../views/login.html"));
